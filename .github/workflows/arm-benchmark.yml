@@ -1,4 +1,4 @@
-name: ARM64 HE Benchmark
+name: ARM64 HE Benchmark Python 3.11
 
 on:
   workflow_dispatch:
@@ -14,28 +14,40 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
       - name: Show machine information
         run: |
           uname -a
           uname -m
           lscpu
           free -h
-          python3 --version
+          python --version
 
       - name: Install Python dependencies
         run: |
-          python3 -m pip install --upgrade pip setuptools wheel
-          python3 -m pip install numpy pandas psutil phe
-          python3 -m pip install tenseal || true
+          python -m pip install --upgrade pip setuptools wheel
+          python -m pip install numpy pandas psutil phe
+          python -m pip install tenseal || true
+          python - <<'PY'
+          try:
+              import tenseal as ts
+              print("TenSEAL installed:", ts)
+          except Exception as e:
+              print("TenSEAL import failed:", repr(e))
+          PY
 
       - name: Run native ARM64 HE benchmark
         run: |
-          python3 arm_benchmark.py
+          python arm_benchmark.py
 
       - name: Upload benchmark outputs
         uses: actions/upload-artifact@v4
         with:
-          name: arm64-he-benchmark-results
+          name: arm64-he-benchmark-results-python311
           path: |
             arm_real_benchmark_results.csv
             arm_real_benchmark_summary.json
