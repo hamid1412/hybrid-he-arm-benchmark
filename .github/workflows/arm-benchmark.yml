@@ -1,0 +1,42 @@
+name: ARM64 HE Benchmark
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  arm64-benchmark:
+    runs-on: ubuntu-24.04-arm
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Show machine information
+        run: |
+          uname -a
+          uname -m
+          lscpu
+          free -h
+          python3 --version
+
+      - name: Install Python dependencies
+        run: |
+          python3 -m pip install --upgrade pip setuptools wheel
+          python3 -m pip install numpy pandas psutil phe
+          python3 -m pip install tenseal || true
+
+      - name: Run native ARM64 HE benchmark
+        run: |
+          python3 arm_benchmark.py
+
+      - name: Upload benchmark outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: arm64-he-benchmark-results
+          path: |
+            arm_real_benchmark_results.csv
+            arm_real_benchmark_summary.json
+          retention-days: 30
